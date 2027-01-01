@@ -228,7 +228,7 @@
             <div id="top-products-list" class="space-y-4"></div>
           </div>
 
-          <!-- Sales by Channel (Now Includes Direct!) -->
+          <!-- Sales by Channel (Includes Direct!) -->
           <div class="card p-5 flex flex-col">
             <div class="flex items-center justify-between mb-3">
               <div class="flex items-center gap-2">
@@ -308,13 +308,20 @@
       </section>
 
       <!-- ============================================================ -->
-      <!-- 3. PRODUCTS SECTION -->
+      <!-- 3. PRODUCTS SECTION (CONNECTED TO SUPABASE + ADD FORM) -->
       <!-- ============================================================ -->
       <section id="page-products" class="page-section space-y-5">
-        <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">Products</h1>
-          <p class="text-sm text-slate-500">Luitpar Premium Tea catalog and sales performance.</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Products</h1>
+            <p class="text-sm text-slate-500">Live Luitpar Premium Tea catalog synced with your Supabase <code>products</code> table.</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button onclick="loadLiveProducts()" class="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 hover:bg-slate-50">↻ Refresh</button>
+            <button onclick="openProductModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 shadow-sm">+ Add Product</button>
+          </div>
         </div>
+
         <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
       </section>
 
@@ -380,9 +387,12 @@ WHERE sales_channel IS NULL;</pre>
       <!-- 6. INVENTORY SECTION -->
       <!-- ============================================================ -->
       <section id="page-inventory" class="page-section space-y-5">
-        <div>
-          <h1 class="text-2xl font-extrabold text-slate-900">Inventory</h1>
-          <p class="text-sm text-slate-500">Track stock levels across your tea pack sizes.</p>
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Inventory</h1>
+            <p class="text-sm text-slate-500">Track stock levels across your tea pack sizes.</p>
+          </div>
+          <button onclick="openProductModal()" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">+ Add Product</button>
         </div>
         <div class="card overflow-hidden">
           <div class="overflow-x-auto">
@@ -390,8 +400,10 @@ WHERE sales_channel IS NULL;</pre>
               <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
                 <tr>
                   <th class="px-4 py-3">SKU / Product</th>
+                  <th class="px-4 py-3">Category</th>
                   <th class="px-4 py-3">Weight</th>
-                  <th class="px-4 py-3">Sold</th>
+                  <th class="px-4 py-3">Price</th>
+                  <th class="px-4 py-3">Stock</th>
                   <th class="px-4 py-3">Status</th>
                 </tr>
               </thead>
@@ -445,7 +457,7 @@ WHERE sales_channel IS NULL;</pre>
             <div class="text-xs font-semibold text-slate-500">Connection Status</div>
             <div id="settings-status" class="text-sm font-semibold text-slate-800 mt-1">Checking...</div>
           </div>
-          <button onclick="loadLiveOrders()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Test &amp; Refresh Connection</button>
+          <button onclick="loadLiveOrders(); loadLiveProducts();" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Test &amp; Refresh Connection</button>
         </div>
       </section>
 
@@ -458,13 +470,53 @@ WHERE sales_channel IS NULL;</pre>
           <p class="text-sm text-slate-500">Quick checklist for managing your Luitpar Premium Tea dashboard.</p>
         </div>
         <div class="card p-5 space-y-3 text-sm text-slate-700 max-w-2xl">
-          <p><strong>1. Menu not switching?</strong> This updated file connects every sidebar button to its own view via <code>openSection()</code>.</p>
-          <p><strong>2. Adding Direct sales?</strong> Go to <strong>Orders</strong> and pick <strong>Direct</strong> from any order's Sales Channel dropdown. If the column doesn't exist in Supabase yet, copy the SQL shown in <strong>Sales Reports</strong> and run it once in Supabase.</p>
+          <p><strong>1. Adding Products:</strong> Go to <strong>Products → + Add Product</strong> to insert new tea packs directly into your Supabase <code>products</code> table.</p>
+          <p><strong>2. Adding Direct sales:</strong> Go to <strong>Orders</strong> and pick <strong>Direct</strong> from any order's Sales Channel dropdown. If the column doesn't exist in Supabase yet, copy the SQL shown in <strong>Sales Reports</strong> and run it once in Supabase.</p>
           <p><strong>3. GitHub Pages cache:</strong> After uploading <code>index.html</code> to GitHub, wait 1–2 minutes and press <code>Ctrl + Shift + R</code> to reload.</p>
         </div>
       </section>
 
     </main>
+  </div>
+
+  <!-- ADD PRODUCT MODAL -->
+  <div id="product-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-md p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold text-slate-900">Add New Product</h3>
+        <button onclick="closeProductModal()" class="text-slate-400 hover:text-slate-700 text-xl font-bold">&times;</button>
+      </div>
+      <form id="add-product-form" onsubmit="saveNewProduct(event)" class="space-y-3 text-sm">
+        <div>
+          <label class="block text-xs font-semibold text-slate-600 mb-1">Product Name *</label>
+          <input id="prod-name" type="text" required placeholder="e.g. Luitpar Premium Tea 500g" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Weight *</label>
+            <input id="prod-weight" type="text" required placeholder="e.g. 500g" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Category *</label>
+            <input id="prod-category" type="text" required value="Assam Tea" placeholder="e.g. Assam Tea" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Price (₹) *</label>
+            <input id="prod-price" type="number" step="0.01" min="0" required placeholder="e.g. 299" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-600 mb-1">Stock Quantity</label>
+            <input id="prod-stock" type="number" min="0" value="50" class="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-emerald-500/30" />
+          </div>
+        </div>
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" onclick="closeProductModal()" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 font-semibold hover:bg-slate-200">Cancel</button>
+          <button type="submit" id="save-prod-btn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700">Save Product</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
@@ -498,11 +550,12 @@ WHERE sales_channel IS NULL;</pre>
       { id: 4, order_ref: 'ORD7843', customer_name: 'M. Hussain', phone: '9876500003', created_at: '2026-12-21T16:45:00Z', status: 'Delivered', sales_channel: 'Flipkart', grand_total: 499 }
     ];
 
-    const demoTopProducts = [
-      { name: 'Luitpar Premium Tea 500g', weight: '500g', sold: 220, pct: 92, color: 'bg-emerald-500', stock: 'In Stock' },
-      { name: 'Luitpar Premium Tea 250g', weight: '250g', sold: 180, pct: 76, color: 'bg-blue-500', stock: 'In Stock' },
-      { name: 'Luitpar Premium Tea 1kg', weight: '1kg', sold: 145, pct: 62, color: 'bg-emerald-600', stock: 'Low Stock' },
-      { name: 'Luitpar Premium Tea 100g', weight: '100g', sold: 120, pct: 50, color: 'bg-amber-500', stock: 'In Stock' }
+    // Live products array (falls back to defaults if table is empty or unreachable)
+    let allProducts = [
+      { id: 'd1', name: 'Luitpar Premium Tea 500g', weight: '500g', category: 'Assam Tea', price: 299, stock: 80, sold_count: 220 },
+      { id: 'd2', name: 'Luitpar Premium Tea 250g', weight: '250g', category: 'Assam Tea', price: 159, stock: 120, sold_count: 180 },
+      { id: 'd3', name: 'Luitpar Premium Tea 1kg', weight: '1kg', category: 'Assam Tea', price: 549, stock: 15, sold_count: 145 },
+      { id: 'd4', name: 'Luitpar Premium Tea 100g', weight: '100g', category: 'Assam Tea', price: 69, stock: 95, sold_count: 120 }
     ];
 
     const showToast = (msg) => {
@@ -510,7 +563,7 @@ WHERE sales_channel IS NULL;</pre>
       el.textContent = msg;
       el.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3500);
     };
 
     const getOrderChannel = (o) => {
@@ -529,7 +582,7 @@ WHERE sales_channel IS NULL;</pre>
     };
 
     // ============================================================
-    // 2. NAVIGATION (Fixes non-working menu!)
+    // 2. NAVIGATION
     // ============================================================
     function setNav(btn, pageName) {
       document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
@@ -539,7 +592,6 @@ WHERE sales_channel IS NULL;</pre>
       const target = document.getElementById('page-' + pageName);
       if (target) target.classList.add('active');
 
-      // Hide sidebar on mobile after selecting an item
       if (window.innerWidth < 1024) {
         document.getElementById('sidebar').classList.add('hidden');
       }
@@ -547,6 +599,7 @@ WHERE sales_channel IS NULL;</pre>
       if (pageName === 'orders') renderOrdersTable();
       if (pageName === 'customers') renderCustomersTable();
       if (pageName === 'reports') renderChannelBreakdown();
+      if (pageName === 'products' || pageName === 'inventory') renderProductsUI();
     }
 
     function openSection(pageName) {
@@ -555,7 +608,148 @@ WHERE sales_channel IS NULL;</pre>
     }
 
     // ============================================================
-    // 3. RENDER FUNCTIONS
+    // 3. PRODUCT MODAL & SUPABASE CRUD
+    // ============================================================
+    function openProductModal() {
+      document.getElementById('product-modal').classList.remove('hidden');
+    }
+
+    function closeProductModal() {
+      document.getElementById('product-modal').classList.add('hidden');
+      document.getElementById('add-product-form').reset();
+    }
+
+    async function loadLiveProducts() {
+      if (!supabaseClient) return;
+      const { data, error } = await supabaseClient
+        .from('products')
+        .select('*')
+        .order('id', { ascending: false });
+
+      if (!error && Array.isArray(data) && data.length > 0) {
+        allProducts = data;
+        renderProductsUI();
+      }
+    }
+
+    async function saveNewProduct(e) {
+      e.preventDefault();
+      const btn = document.getElementById('save-prod-btn');
+      btn.disabled = true;
+      btn.textContent = 'Saving...';
+
+      const newProd = {
+        name: document.getElementById('prod-name').value.trim(),
+        weight: document.getElementById('prod-weight').value.trim(),
+        category: document.getElementById('prod-category').value.trim() || 'Assam Tea',
+        price: Number(document.getElementById('prod-price').value),
+        stock: Number(document.getElementById('prod-stock').value || 0)
+      };
+
+      if (supabaseClient) {
+        const { data, error } = await supabaseClient
+          .from('products')
+          .insert([newProd])
+          .select();
+
+        if (error) {
+          btn.disabled = false;
+          btn.textContent = 'Save Product';
+          showToast('Error saving product: ' + error.message);
+          return;
+        }
+        if (data && data[0]) {
+          allProducts.unshift(data[0]);
+        } else {
+          await loadLiveProducts();
+        }
+        showToast('Product added to Supabase!');
+      } else {
+        allProducts.unshift({ id: 'local-' + Date.now(), ...newProd });
+        showToast('Added locally (Supabase not connected).');
+      }
+
+      btn.disabled = false;
+      btn.textContent = 'Save Product';
+      closeProductModal();
+      renderProductsUI();
+    }
+
+    async function deleteProduct(id) {
+      if (!confirm('Delete this product?')) return;
+      if (supabaseClient && !String(id).startsWith('d') && !String(id).startsWith('local-')) {
+        const { error } = await supabaseClient.from('products').delete().eq('id', id);
+        if (error) {
+          showToast('Delete failed: ' + error.message);
+          return;
+        }
+      }
+      allProducts = allProducts.filter(p => String(p.id) !== String(id));
+      renderProductsUI();
+      showToast('Product removed.');
+    }
+
+    function renderProductsUI() {
+      const barColors = ['bg-emerald-500', 'bg-blue-500', 'bg-emerald-600', 'bg-amber-500'];
+      const maxSold = Math.max(...allProducts.map(p => Number(p.sold_count || p.sold || 0)), 1);
+
+      document.getElementById('top-products-list').innerHTML = allProducts.slice(0, 4).map((p, idx) => {
+        const sold = Number(p.sold_count || p.sold || 0);
+        const pct = sold > 0 ? Math.max(12, Math.round((sold / maxSold) * 100)) : 20;
+        return `
+          <div class="flex items-center gap-3">
+            <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-sm shrink-0">🍃</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex justify-between text-xs font-semibold text-slate-800 mb-1">
+                <span class="truncate">${p.name}</span>
+                <span class="text-slate-500 shrink-0 ml-2">₹${Number(p.price || 0)}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full ${barColors[idx % barColors.length]}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('products-grid').innerHTML = allProducts.map(p => {
+        const qty = Number(p.stock ?? 0);
+        const stockLabel = qty <= 0 ? 'Out of Stock' : qty <= 20 ? 'Low Stock' : 'In Stock';
+        const stockClass = qty <= 0 ? 'bg-rose-100 text-rose-700' : qty <= 20 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
+        return `
+          <div class="card p-4 space-y-2 relative">
+            <button onclick="deleteProduct('${p.id}')" title="Delete product" class="absolute top-3 right-3 text-xs text-slate-300 hover:text-rose-600">✕</button>
+            <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl">🍵</div>
+            <div class="font-bold text-slate-900 text-sm pr-5">${p.name}</div>
+            <div class="text-xs text-slate-500">${p.weight || '—'} · ${p.category || 'Assam Tea'}</div>
+            <div class="text-base font-extrabold text-slate-900">₹${Number(p.price || 0).toLocaleString('en-IN')}</div>
+            <div class="flex items-center justify-between pt-1">
+              <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${stockClass}">${stockLabel}</span>
+              <span class="text-[11px] text-slate-400">Qty: ${qty}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('inventory-table-body').innerHTML = allProducts.map(p => {
+        const qty = Number(p.stock ?? 0);
+        const stockLabel = qty <= 0 ? 'Out of Stock' : qty <= 20 ? 'Low Stock' : 'In Stock';
+        const stockClass = qty <= 0 ? 'bg-rose-100 text-rose-700' : qty <= 20 ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700';
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3 font-semibold text-slate-900">${p.name}</td>
+            <td class="px-4 py-3 text-slate-500">${p.category || 'Assam Tea'}</td>
+            <td class="px-4 py-3 text-slate-500">${p.weight || '—'}</td>
+            <td class="px-4 py-3 font-bold text-slate-800">₹${Number(p.price || 0).toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3 font-bold text-slate-800">${qty}</td>
+            <td class="px-4 py-3"><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${stockClass}">${stockLabel}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ============================================================
+    // 4. ORDERS & CUSTOMERS RENDER FUNCTIONS
     // ============================================================
     function renderRecentOrders(list) {
       const container = document.getElementById('recent-orders-list');
@@ -660,43 +854,8 @@ WHERE sales_channel IS NULL;</pre>
       renderOrdersTable();
     }
 
-    function renderTopProducts() {
-      document.getElementById('top-products-list').innerHTML = demoTopProducts.map(p => `
-        <div class="flex items-center gap-3">
-          <div class="w-8 h-8 rounded-lg bg-slate-100 flex items-center justify-center text-sm shrink-0">🍃</div>
-          <div class="flex-1 min-w-0">
-            <div class="flex justify-between text-xs font-semibold text-slate-800 mb-1">
-              <span class="truncate">${p.name}</span>
-              <span class="text-slate-500 shrink-0 ml-2">${p.sold} sold</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
-              <div class="h-full rounded-full ${p.color}" style="width:${p.pct}%"></div>
-            </div>
-          </div>
-        </div>
-      `).join('');
-
-      document.getElementById('products-grid').innerHTML = demoTopProducts.map(p => `
-        <div class="card p-4 space-y-2">
-          <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl">🍵</div>
-          <div class="font-bold text-slate-900 text-sm">${p.name}</div>
-          <div class="text-xs text-slate-500">${p.sold} units sold</div>
-          <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${p.stock === 'In Stock' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.stock}</span>
-        </div>
-      `).join('');
-
-      document.getElementById('inventory-table-body').innerHTML = demoTopProducts.map(p => `
-        <tr class="hover:bg-slate-50/70">
-          <td class="px-4 py-3 font-semibold text-slate-900">${p.name}</td>
-          <td class="px-4 py-3 text-slate-500">${p.weight}</td>
-          <td class="px-4 py-3 font-bold text-slate-800">${p.sold}</td>
-          <td class="px-4 py-3"><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${p.stock === 'In Stock' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.stock}</span></td>
-        </tr>
-      `).join('');
-    }
-
     // ============================================================
-    // 4. UPDATE CHANNEL & STATUS IN SUPABASE
+    // 5. UPDATE CHANNEL & STATUS IN SUPABASE
     // ============================================================
     async function updateOrderChannel(orderId, newChannel) {
       const idx = allOrders.findIndex(o => String(o.id) === String(orderId));
@@ -741,7 +900,7 @@ WHERE sales_channel IS NULL;</pre>
     }
 
     // ============================================================
-    // 5. CHARTS & KPIs
+    // 6. CHARTS & KPIs
     // ============================================================
     function drawSpark(id, color, pts) {
       new Chart(document.getElementById(id), {
@@ -813,7 +972,6 @@ WHERE sales_channel IS NULL;</pre>
       const dataValues = labels.map(c => totals[c] || 0);
       const colors = labels.map(c => CHANNEL_COLORS[c]);
 
-      // Find top channel for doughnut center text
       let topChannel = 'Direct';
       let topPct = 0;
       labels.forEach(c => {
@@ -922,7 +1080,7 @@ WHERE sales_channel IS NULL;</pre>
     // Boot
     updateKPIs();
     renderRecentOrders(allOrders);
-    renderTopProducts();
+    renderProductsUI();
     renderSalesChart(30);
     renderChannelChart();
     renderChannelBreakdown();
@@ -931,6 +1089,7 @@ WHERE sales_channel IS NULL;</pre>
     drawSpark('spark-customers', '#6366f1', [6, 9, 11, 10, 14, 19]);
     drawSpark('spark-aov', '#f59e0b', [12, 11, 14, 13, 15, 18]);
     loadLiveOrders();
+    loadLiveProducts();
   </script>
 </body>
 </html>
