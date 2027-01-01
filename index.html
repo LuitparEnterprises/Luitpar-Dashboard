@@ -15,6 +15,8 @@
     .card { background: #fff; border-radius: 16px; border: 1px solid #e2e8f0; box-shadow: 0 2px 10px rgba(15,23,42,0.03); }
     .kpi-icon { width: 46px; height: 46px; border-radius: 14px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
     .promo-card { background: linear-gradient(135deg, #dff3d8 0%, #b8e6ab 100%); }
+    .page-section { display: none; }
+    .page-section.active { display: block; }
   </style>
 </head>
 <body class="min-h-screen flex">
@@ -36,32 +38,32 @@
 
       <!-- Menu -->
       <nav class="p-3 space-y-1 text-sm font-medium">
-        <button onclick="setNav(this, 'dashboard')" class="nav-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition">
+        <button data-page="dashboard" onclick="setNav(this, 'dashboard')" class="nav-btn nav-active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl transition">
           <span>🏠</span><span>Dashboard</span>
         </button>
-        <button onclick="setNav(this, 'orders')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="orders" onclick="setNav(this, 'orders')" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span class="flex items-center gap-3"><span>🛒</span><span>Orders</span></span>
-          <span id="badge-orders" class="bg-rose-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">12</span>
+          <span id="badge-orders" class="bg-rose-500 text-white text-[11px] font-bold px-2 py-0.5 rounded-full">0</span>
         </button>
-        <button onclick="setNav(this, 'products')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="products" onclick="setNav(this, 'products')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>📦</span><span>Products</span>
         </button>
-        <button onclick="setNav(this, 'customers')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="customers" onclick="setNav(this, 'customers')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>👥</span><span>Customers</span>
         </button>
-        <button onclick="setNav(this, 'reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="reports" onclick="setNav(this, 'reports')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>📊</span><span>Sales Reports</span>
         </button>
-        <button onclick="setNav(this, 'inventory')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="inventory" onclick="setNav(this, 'inventory')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>🗄️</span><span>Inventory</span>
         </button>
-        <button onclick="setNav(this, 'marketing')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="marketing" onclick="setNav(this, 'marketing')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>📣</span><span>Marketing</span>
         </button>
-        <button onclick="setNav(this, 'settings')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="settings" onclick="setNav(this, 'settings')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>⚙️</span><span>Settings</span>
         </button>
-        <button onclick="setNav(this, 'help')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
+        <button data-page="help" onclick="setNav(this, 'help')" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl hover:bg-white/10 transition">
           <span>❓</span><span>Help &amp; Support</span>
         </button>
       </nav>
@@ -90,7 +92,7 @@
           <input
             id="global-search"
             type="text"
-            oninput="filterRecentOrders(this.value)"
+            oninput="handleGlobalSearch(this.value)"
             placeholder="Search orders, customers..."
             class="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-100 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30 focus:bg-white border border-transparent focus:border-blue-400"
           />
@@ -101,9 +103,9 @@
         <span id="conn-badge" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">
           <span class="w-2 h-2 rounded-full bg-amber-500"></span> Demo Data
         </span>
-        <button class="relative p-2 rounded-xl hover:bg-slate-100">
+        <button onclick="openSection('orders')" class="relative p-2 rounded-xl hover:bg-slate-100" title="Pending Orders">
           <span class="text-lg">🔔</span>
-          <span class="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">3</span>
+          <span id="notif-badge" class="absolute top-1 right-1 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">0</span>
         </button>
         <div class="flex items-center gap-2.5 pl-2 border-l border-slate-200">
           <div class="w-9 h-9 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center text-sm">SI</div>
@@ -115,203 +117,446 @@
       </div>
     </header>
 
-    <!-- DASHBOARD BODY -->
+    <!-- PAGE BODY -->
     <main class="p-5 sm:p-6 space-y-5 max-w-[1440px] w-full mx-auto">
 
-      <!-- Title & Date Range -->
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Dashboard</h1>
-          <p class="text-sm text-slate-500">Welcome back! Here's your business performance today.</p>
-        </div>
-        <select id="date-range-select" onchange="updateRange(this.value)" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30">
-          <option value="7">Last 7 Days</option>
-          <option value="30" selected>Last 30 Days</option>
-          <option value="90">Last 90 Days</option>
-          <option value="365">Last 1 Year</option>
-        </select>
-      </div>
+      <!-- TOAST NOTIFICATION -->
+      <div id="toast" class="hidden fixed bottom-5 right-5 z-50 bg-slate-900 text-white text-sm font-medium px-4 py-3 rounded-xl shadow-lg"></div>
 
-      <!-- KPI CARDS -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <!-- Total Sales -->
-        <div class="card p-4 flex items-center gap-3.5">
-          <div class="kpi-icon bg-blue-600 text-white text-xl">🛒</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-medium text-slate-500">Total Sales</div>
-            <div id="kpi-sales" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">₹1,48,750</div>
-            <div class="text-xs font-semibold text-emerald-600 mt-1">↑ +18.5%</div>
-          </div>
-          <canvas id="spark-sales" width="64" height="36"></canvas>
-        </div>
-
-        <!-- Total Orders -->
-        <div class="card p-4 flex items-center gap-3.5">
-          <div class="kpi-icon bg-emerald-500 text-white text-xl">📦</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-medium text-slate-500">Total Orders</div>
-            <div id="kpi-orders" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">732</div>
-            <div class="text-xs font-semibold text-emerald-600 mt-1">↑ +12.3%</div>
-          </div>
-          <canvas id="spark-orders" width="64" height="36"></canvas>
-        </div>
-
-        <!-- Total Customers -->
-        <div class="card p-4 flex items-center gap-3.5">
-          <div class="kpi-icon bg-indigo-500 text-white text-xl">👥</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-medium text-slate-500">Total Customers</div>
-            <div id="kpi-customers" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">614</div>
-            <div class="text-xs font-semibold text-emerald-600 mt-1">↑ +15.7%</div>
-          </div>
-          <canvas id="spark-customers" width="64" height="36"></canvas>
-        </div>
-
-        <!-- Avg Order Value -->
-        <div class="card p-4 flex items-center gap-3.5">
-          <div class="kpi-icon bg-amber-500 text-white text-xl">⭐</div>
-          <div class="flex-1 min-w-0">
-            <div class="text-xs font-medium text-slate-500">Average Order Value</div>
-            <div id="kpi-aov" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">₹203</div>
-            <div class="text-xs font-semibold text-emerald-600 mt-1">↑ +5.2%</div>
-          </div>
-          <canvas id="spark-aov" width="64" height="36"></canvas>
-        </div>
-      </div>
-
-      <!-- MIDDLE ROW: SALES OVERVIEW + RECENT ORDERS -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Sales Overview -->
-        <div class="card p-5 lg:col-span-2 flex flex-col">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
-            <div class="flex items-center gap-2">
-              <span class="text-blue-600 text-lg">📊</span>
-              <h2 class="text-base font-bold text-slate-900">Sales Overview</h2>
-            </div>
-            <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
-              <button onclick="setChartTab(this, 7)" class="chart-tab px-3 py-1 rounded-lg text-slate-600">7D</button>
-              <button onclick="setChartTab(this, 30)" class="chart-tab px-3 py-1 rounded-lg bg-blue-600 text-white shadow-sm">30D</button>
-              <button onclick="setChartTab(this, 90)" class="chart-tab px-3 py-1 rounded-lg text-slate-600">90D</button>
-              <button onclick="setChartTab(this, 365)" class="chart-tab px-3 py-1 rounded-lg text-slate-600">1Y</button>
-            </div>
-          </div>
-          <div class="relative flex-1 min-h-[240px]">
-            <canvas id="salesChart"></canvas>
-          </div>
-        </div>
-
-        <!-- Recent Orders -->
-        <div class="card p-5 flex flex-col">
-          <div class="flex items-center justify-between mb-3">
-            <div class="flex items-center gap-2">
-              <span class="text-blue-600 text-lg">🛒</span>
-              <h2 class="text-base font-bold text-slate-900">Recent Orders</h2>
-            </div>
-            <button onclick="alert('All orders loaded in Supabase customer_orders.')" class="text-xs font-semibold text-blue-600 hover:underline">View All →</button>
-          </div>
-          <div id="recent-orders-list" class="divide-y divide-slate-100 flex-1"></div>
-        </div>
-      </div>
-
-      <!-- BOTTOM ROW: TOP PRODUCTS + SALES BY CHANNEL + MARKETING CARD -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Top Products -->
-        <div class="card p-5">
-          <div class="flex items-center justify-between mb-4">
-            <div class="flex items-center gap-2">
-              <span class="text-amber-500 text-lg">🏆</span>
-              <h2 class="text-base font-bold text-slate-900">Top Products</h2>
-            </div>
-            <button class="text-xs font-semibold text-blue-600 hover:underline">View All →</button>
-          </div>
-          <div id="top-products-list" class="space-y-4"></div>
-        </div>
-
-        <!-- Sales by Channel -->
-        <div class="card p-5 flex flex-col">
-          <div class="flex items-center gap-2 mb-3">
-            <span class="text-slate-600 text-lg">📈</span>
-            <h2 class="text-base font-bold text-slate-900">Sales by Channel</h2>
-          </div>
-          <div class="flex items-center gap-4 flex-1">
-            <div class="relative w-36 h-36 shrink-0">
-              <canvas id="channelChart"></canvas>
-              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
-                <div class="text-lg font-extrabold text-slate-900 leading-none">68%</div>
-                <div class="text-[11px] text-slate-500">Online</div>
-              </div>
-            </div>
-            <div class="space-y-2.5 text-sm flex-1">
-              <div class="flex items-center justify-between">
-                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-blue-600"></span>Website</span>
-                <span class="font-bold text-slate-800">68%</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>Amazon</span>
-                <span class="font-bold text-slate-800">20%</span>
-              </div>
-              <div class="flex items-center justify-between">
-                <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span>Flipkart</span>
-                <span class="font-bold text-slate-800">12%</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Promo Banner -->
-        <div class="promo-card rounded-2xl p-6 flex items-center justify-between gap-4 border border-emerald-200/80 shadow-sm">
+      <!-- ============================================================ -->
+      <!-- 1. DASHBOARD SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-dashboard" class="page-section active space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 class="text-xl font-extrabold text-emerald-950 leading-tight">Take Your<br/>Tea Business<br/>Further!</h3>
-            <p class="text-xs font-medium text-emerald-800 mt-1.5">More Sales. More Growth.</p>
-            <button onclick="alert('Marketing campaigns coming soon!')" class="mt-4 px-4 py-2 rounded-full bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900 transition">
-              Go to Marketing →
-            </button>
+            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">Dashboard</h1>
+            <p class="text-sm text-slate-500">Welcome back! Here's your business performance today.</p>
           </div>
-          <div class="w-24 h-28 rounded-xl bg-emerald-900/10 flex flex-col items-center justify-center shrink-0 border border-emerald-700/20">
-            <span class="text-4xl">🍵</span>
-            <span class="text-[10px] font-bold text-emerald-900 mt-1">Luitpar</span>
+          <select id="date-range-select" onchange="updateRange(this.value)" class="px-4 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/30">
+            <option value="7">Last 7 Days</option>
+            <option value="30" selected>Last 30 Days</option>
+            <option value="90">Last 90 Days</option>
+            <option value="365">Last 1 Year</option>
+          </select>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="kpi-icon bg-blue-600 text-white text-xl">🛒</div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium text-slate-500">Total Sales</div>
+              <div id="kpi-sales" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">₹0</div>
+              <div class="text-xs font-semibold text-emerald-600 mt-1">↑ Live</div>
+            </div>
+            <canvas id="spark-sales" width="64" height="36"></canvas>
+          </div>
+
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="kpi-icon bg-emerald-500 text-white text-xl">📦</div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium text-slate-500">Total Orders</div>
+              <div id="kpi-orders" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">0</div>
+              <div class="text-xs font-semibold text-emerald-600 mt-1">↑ Live</div>
+            </div>
+            <canvas id="spark-orders" width="64" height="36"></canvas>
+          </div>
+
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="kpi-icon bg-indigo-500 text-white text-xl">👥</div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium text-slate-500">Total Customers</div>
+              <div id="kpi-customers" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">0</div>
+              <div class="text-xs font-semibold text-emerald-600 mt-1">↑ Live</div>
+            </div>
+            <canvas id="spark-customers" width="64" height="36"></canvas>
+          </div>
+
+          <div class="card p-4 flex items-center gap-3.5">
+            <div class="kpi-icon bg-amber-500 text-white text-xl">⭐</div>
+            <div class="flex-1 min-w-0">
+              <div class="text-xs font-medium text-slate-500">Average Order Value</div>
+              <div id="kpi-aov" class="text-2xl font-extrabold text-slate-900 leading-tight mt-0.5">₹0</div>
+              <div class="text-xs font-semibold text-emerald-600 mt-1">↑ Live</div>
+            </div>
+            <canvas id="spark-aov" width="64" height="36"></canvas>
           </div>
         </div>
-      </div>
+
+        <!-- MIDDLE ROW: SALES OVERVIEW + RECENT ORDERS -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="card p-5 lg:col-span-2 flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div class="flex items-center gap-2">
+                <span class="text-blue-600 text-lg">📊</span>
+                <h2 class="text-base font-bold text-slate-900">Sales Overview</h2>
+              </div>
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-semibold">
+                <button onclick="setChartTab(this, 7)" class="chart-tab px-3 py-1 rounded-lg text-slate-600">7D</button>
+                <button onclick="setChartTab(this, 30)" class="chart-tab px-3 py-1 rounded-lg bg-blue-600 text-white shadow-sm">30D</button>
+                <button onclick="setChartTab(this, 90)" class="chart-tab px-3 py-1 rounded-lg text-slate-600">90D</button>
+                <button onclick="setChartTab(this, 365)" class="chart-tab px-3 py-1 rounded-lg text-slate-600">1Y</button>
+              </div>
+            </div>
+            <div class="relative flex-1 min-h-[240px]">
+              <canvas id="salesChart"></canvas>
+            </div>
+          </div>
+
+          <div class="card p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-blue-600 text-lg">🛒</span>
+                <h2 class="text-base font-bold text-slate-900">Recent Orders</h2>
+              </div>
+              <button onclick="openSection('orders')" class="text-xs font-semibold text-blue-600 hover:underline">View All →</button>
+            </div>
+            <div id="recent-orders-list" class="divide-y divide-slate-100 flex-1"></div>
+          </div>
+        </div>
+
+        <!-- BOTTOM ROW: TOP PRODUCTS + SALES BY CHANNEL + MARKETING CARD -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div class="flex items-center gap-2">
+                <span class="text-amber-500 text-lg">🏆</span>
+                <h2 class="text-base font-bold text-slate-900">Top Products</h2>
+              </div>
+              <button onclick="openSection('products')" class="text-xs font-semibold text-blue-600 hover:underline">View All →</button>
+            </div>
+            <div id="top-products-list" class="space-y-4"></div>
+          </div>
+
+          <!-- Sales by Channel (Now Includes Direct!) -->
+          <div class="card p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <div class="flex items-center gap-2">
+                <span class="text-slate-600 text-lg">📈</span>
+                <h2 class="text-base font-bold text-slate-900">Sales by Channel</h2>
+              </div>
+              <button onclick="openSection('reports')" class="text-xs font-semibold text-blue-600 hover:underline">Edit →</button>
+            </div>
+            <div class="flex items-center gap-4 flex-1">
+              <div class="relative w-36 h-36 shrink-0">
+                <canvas id="channelChart"></canvas>
+                <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                  <div id="channel-center-pct" class="text-lg font-extrabold text-slate-900 leading-none">0%</div>
+                  <div id="channel-center-label" class="text-[11px] text-slate-500">Top</div>
+                </div>
+              </div>
+              <div id="channel-legend" class="space-y-2 text-sm flex-1"></div>
+            </div>
+          </div>
+
+          <!-- Promo Banner -->
+          <div class="promo-card rounded-2xl p-6 flex items-center justify-between gap-4 border border-emerald-200/80 shadow-sm">
+            <div>
+              <h3 class="text-xl font-extrabold text-emerald-950 leading-tight">Take Your<br/>Tea Business<br/>Further!</h3>
+              <p class="text-xs font-medium text-emerald-800 mt-1.5">More Sales. More Growth.</p>
+              <button onclick="openSection('marketing')" class="mt-4 px-4 py-2 rounded-full bg-emerald-800 text-white text-xs font-bold hover:bg-emerald-900 transition">
+                Go to Marketing →
+              </button>
+            </div>
+            <div class="w-24 h-28 rounded-xl bg-emerald-900/10 flex flex-col items-center justify-center shrink-0 border border-emerald-700/20">
+              <span class="text-4xl">🍵</span>
+              <span class="text-[10px] font-bold text-emerald-900 mt-1">Luitpar</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 2. ORDERS SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-orders" class="page-section space-y-5">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900">Orders</h1>
+            <p class="text-sm text-slate-500">Manage customer orders, update status, and set sales channel (Direct, Website, Amazon, Flipkart).</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <select id="orders-filter-status" onchange="renderOrdersTable()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 text-sm font-semibold text-slate-700">
+              <option value="all">All Statuses</option>
+              <option value="Pending">Pending</option>
+              <option value="Processing">Processing</option>
+              <option value="Packed">Packed</option>
+              <option value="Shipped">Shipped</option>
+              <option value="Delivered">Delivered</option>
+            </select>
+            <button onclick="loadLiveOrders()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">↻ Refresh</button>
+          </div>
+        </div>
+
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Order ID</th>
+                  <th class="px-4 py-3">Customer</th>
+                  <th class="px-4 py-3">Date</th>
+                  <th class="px-4 py-3">Amount</th>
+                  <th class="px-4 py-3">Sales Channel</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="orders-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 3. PRODUCTS SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-products" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Products</h1>
+          <p class="text-sm text-slate-500">Luitpar Premium Tea catalog and sales performance.</p>
+        </div>
+        <div id="products-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4"></div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 4. CUSTOMERS SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-customers" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Customers</h1>
+          <p class="text-sm text-slate-500">Unique customers automatically grouped from your Supabase orders.</p>
+        </div>
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">Customer Name</th>
+                  <th class="px-4 py-3">Phone / Contact</th>
+                  <th class="px-4 py-3">Orders</th>
+                  <th class="px-4 py-3">Total Spent</th>
+                </tr>
+              </thead>
+              <tbody id="customers-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 5. SALES REPORTS & CHANNEL SETTINGS -->
+      <!-- ============================================================ -->
+      <section id="page-reports" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Sales Reports &amp; Channels</h1>
+          <p class="text-sm text-slate-500">Breakdown of revenue by channel including <strong>Direct</strong>, Website, Amazon, and Flipkart.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <div class="card p-5 space-y-4">
+            <h2 class="text-base font-bold text-slate-900">Channel Breakdown</h2>
+            <div id="reports-channel-breakdown" class="space-y-3"></div>
+          </div>
+
+          <div class="card p-5 space-y-4">
+            <h2 class="text-base font-bold text-slate-900">How to Update Sales Channel in Supabase</h2>
+            <p class="text-xs text-slate-600 leading-relaxed">
+              Run this SQL once in your Supabase <strong>SQL Editor</strong> so every order stores its channel (defaulting to <code>Direct</code>):
+            </p>
+            <pre class="bg-slate-900 text-emerald-300 text-xs p-3 rounded-xl overflow-x-auto">ALTER TABLE public.customer_orders
+ADD COLUMN IF NOT EXISTS sales_channel TEXT DEFAULT 'Direct';
+
+UPDATE public.customer_orders
+SET sales_channel = 'Direct'
+WHERE sales_channel IS NULL;</pre>
+            <p class="text-xs text-slate-500">
+              Once added, use the <strong>Sales Channel</strong> dropdown in the <strong>Orders</strong> tab to switch any order between Direct, Website, Amazon, and Flipkart.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 6. INVENTORY SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-inventory" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Inventory</h1>
+          <p class="text-sm text-slate-500">Track stock levels across your tea pack sizes.</p>
+        </div>
+        <div class="card overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+              <thead class="bg-slate-50 text-slate-600 font-semibold border-b border-slate-200">
+                <tr>
+                  <th class="px-4 py-3">SKU / Product</th>
+                  <th class="px-4 py-3">Weight</th>
+                  <th class="px-4 py-3">Sold</th>
+                  <th class="px-4 py-3">Status</th>
+                </tr>
+              </thead>
+              <tbody id="inventory-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 7. MARKETING SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-marketing" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Marketing</h1>
+          <p class="text-sm text-slate-500">Grow your Direct and Website sales with offers and WhatsApp campaigns.</p>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div class="card p-5 space-y-2">
+            <div class="text-2xl">📱</div>
+            <h3 class="font-bold text-slate-900">WhatsApp Direct Broadcast</h3>
+            <p class="text-xs text-slate-500">Send festival discounts directly to repeat Assam tea customers.</p>
+          </div>
+          <div class="card p-5 space-y-2">
+            <div class="text-2xl">🎟️</div>
+            <h3 class="font-bold text-slate-900">Repeat Buyer Coupon</h3>
+            <p class="text-xs text-slate-500">Offer 5%–10% off on 1kg refill packs for Direct orders.</p>
+          </div>
+          <div class="card p-5 space-y-2">
+            <div class="text-2xl">🌐</div>
+            <h3 class="font-bold text-slate-900">Storefront Link</h3>
+            <p class="text-xs text-slate-500">Share <code>luitparenterprises.github.io/Luitpar-Store/</code> on socials.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 8. SETTINGS SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-settings" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Settings</h1>
+          <p class="text-sm text-slate-500">Supabase connection and store configuration.</p>
+        </div>
+        <div class="card p-5 space-y-3 max-w-xl">
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Supabase URL</div>
+            <div id="settings-url" class="text-sm font-mono bg-slate-100 px-3 py-2 rounded-lg mt-1 break-all"></div>
+          </div>
+          <div>
+            <div class="text-xs font-semibold text-slate-500">Connection Status</div>
+            <div id="settings-status" class="text-sm font-semibold text-slate-800 mt-1">Checking...</div>
+          </div>
+          <button onclick="loadLiveOrders()" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-sm font-semibold hover:bg-blue-700">Test &amp; Refresh Connection</button>
+        </div>
+      </section>
+
+      <!-- ============================================================ -->
+      <!-- 9. HELP & SUPPORT SECTION -->
+      <!-- ============================================================ -->
+      <section id="page-help" class="page-section space-y-5">
+        <div>
+          <h1 class="text-2xl font-extrabold text-slate-900">Help &amp; Support</h1>
+          <p class="text-sm text-slate-500">Quick checklist for managing your Luitpar Premium Tea dashboard.</p>
+        </div>
+        <div class="card p-5 space-y-3 text-sm text-slate-700 max-w-2xl">
+          <p><strong>1. Menu not switching?</strong> This updated file connects every sidebar button to its own view via <code>openSection()</code>.</p>
+          <p><strong>2. Adding Direct sales?</strong> Go to <strong>Orders</strong> and pick <strong>Direct</strong> from any order's Sales Channel dropdown. If the column doesn't exist in Supabase yet, copy the SQL shown in <strong>Sales Reports</strong> and run it once in Supabase.</p>
+          <p><strong>3. GitHub Pages cache:</strong> After uploading <code>index.html</code> to GitHub, wait 1–2 minutes and press <code>Ctrl + Shift + R</code> to reload.</p>
+        </div>
+      </section>
 
     </main>
   </div>
 
   <script>
     // ============================================================
-    // 1. SUPABASE CONNECTION (Paste your URL & Anon/Publishable Key)
+    // 1. SUPABASE CONNECTION
     // ============================================================
     const SUPABASE_URL = 'https://uqfkpcgbmhnbprnnncep.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
+    const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
     let supabaseClient = null;
 
     if (SUPABASE_URL.startsWith('http') && SUPABASE_KEY.length > 20) {
       supabaseClient = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
     }
 
-    // Demo fallback orders matching your screenshot
+    document.getElementById('settings-url').textContent = SUPABASE_URL;
+
+    // Channel configuration (Includes Direct!)
+    const CHANNELS = ['Direct', 'Website', 'Amazon', 'Flipkart'];
+    const CHANNEL_COLORS = {
+      Direct: '#8b5cf6',   // Purple
+      Website: '#2563eb',  // Blue
+      Amazon: '#10b981',   // Emerald
+      Flipkart: '#f59e0b'  // Amber
+    };
+
+    // Fallback demo orders
     let allOrders = [
-      { order_ref: 'ORD7846', customer_name: 'Razu Khan', created_at: '2026-12-23T10:00:00Z', status: 'Delivered', grand_total: 499 },
-      { order_ref: 'ORD7845', customer_name: 'Shahlom Mollah', created_at: '2026-12-22T14:20:00Z', status: 'Shipped', grand_total: 299 },
-      { order_ref: 'ORD7844', customer_name: 'A. Rahman', created_at: '2026-12-22T09:10:00Z', status: 'Processing', grand_total: 799 },
-      { order_ref: 'ORD7843', customer_name: 'M. Hussain', created_at: '2026-12-21T16:45:00Z', status: 'Delivered', grand_total: 499 }
+      { id: 1, order_ref: 'ORD7846', customer_name: 'Razu Khan', phone: '9876543210', created_at: '2026-12-23T10:00:00Z', status: 'Delivered', sales_channel: 'Direct', grand_total: 499 },
+      { id: 2, order_ref: 'ORD7845', customer_name: 'Shahlom Mollah', phone: '9876500001', created_at: '2026-12-22T14:20:00Z', status: 'Shipped', sales_channel: 'Website', grand_total: 299 },
+      { id: 3, order_ref: 'ORD7844', customer_name: 'A. Rahman', phone: '9876500002', created_at: '2026-12-22T09:10:00Z', status: 'Processing', sales_channel: 'Amazon', grand_total: 799 },
+      { id: 4, order_ref: 'ORD7843', customer_name: 'M. Hussain', phone: '9876500003', created_at: '2026-12-21T16:45:00Z', status: 'Delivered', sales_channel: 'Flipkart', grand_total: 499 }
     ];
 
     const demoTopProducts = [
-      { name: 'Luitpar Premium Tea 500g', sold: 220, pct: 92, color: 'bg-emerald-500' },
-      { name: 'Luitpar Premium Tea 250g', sold: 180, pct: 76, color: 'bg-blue-500' },
-      { name: 'Luitpar Premium Tea 1kg', sold: 145, pct: 62, color: 'bg-emerald-600' },
-      { name: 'Luitpar Premium Tea 100g', sold: 120, pct: 50, color: 'bg-amber-500' }
+      { name: 'Luitpar Premium Tea 500g', weight: '500g', sold: 220, pct: 92, color: 'bg-emerald-500', stock: 'In Stock' },
+      { name: 'Luitpar Premium Tea 250g', weight: '250g', sold: 180, pct: 76, color: 'bg-blue-500', stock: 'In Stock' },
+      { name: 'Luitpar Premium Tea 1kg', weight: '1kg', sold: 145, pct: 62, color: 'bg-emerald-600', stock: 'Low Stock' },
+      { name: 'Luitpar Premium Tea 100g', weight: '100g', sold: 120, pct: 50, color: 'bg-amber-500', stock: 'In Stock' }
     ];
+
+    const showToast = (msg) => {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+    };
+
+    const getOrderChannel = (o) => {
+      const raw = (o.sales_channel || o.channel || o.source || 'Direct').toString().trim();
+      const match = CHANNELS.find(c => c.toLowerCase() === raw.toLowerCase());
+      return match || 'Direct';
+    };
 
     const statusBadgeClass = (s) => {
       const k = (s || 'Pending').toLowerCase();
       if (k.includes('deliver')) return 'bg-emerald-100 text-emerald-700';
       if (k.includes('ship')) return 'bg-blue-100 text-blue-700';
+      if (k.includes('pack')) return 'bg-indigo-100 text-indigo-700';
       if (k.includes('process')) return 'bg-amber-100 text-amber-700';
       return 'bg-slate-100 text-slate-700';
     };
 
+    // ============================================================
+    // 2. NAVIGATION (Fixes non-working menu!)
+    // ============================================================
+    function setNav(btn, pageName) {
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
+      if (btn) btn.classList.add('nav-active');
+
+      document.querySelectorAll('.page-section').forEach(sec => sec.classList.remove('active'));
+      const target = document.getElementById('page-' + pageName);
+      if (target) target.classList.add('active');
+
+      // Hide sidebar on mobile after selecting an item
+      if (window.innerWidth < 1024) {
+        document.getElementById('sidebar').classList.add('hidden');
+      }
+
+      if (pageName === 'orders') renderOrdersTable();
+      if (pageName === 'customers') renderCustomersTable();
+      if (pageName === 'reports') renderChannelBreakdown();
+    }
+
+    function openSection(pageName) {
+      const btn = document.querySelector(`.nav-btn[data-page="${pageName}"]`);
+      setNav(btn, pageName);
+    }
+
+    // ============================================================
+    // 3. RENDER FUNCTIONS
+    // ============================================================
     function renderRecentOrders(list) {
       const container = document.getElementById('recent-orders-list');
       if (!list.length) {
@@ -324,7 +569,7 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
             <div class="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-100 flex items-center justify-center text-lg shrink-0">🫖</div>
             <div class="min-w-0">
               <div class="text-sm font-bold text-slate-900 truncate">Order #${o.order_ref || o.id}</div>
-              <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5">
+              <div class="text-[11px] text-slate-500 flex items-center gap-1.5 mt-0.5 flex-wrap">
                 <span>${new Date(o.created_at).toLocaleDateString('en-IN', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 <span class="px-2 py-0.5 rounded-full font-semibold ${statusBadgeClass(o.status)}">${o.status || 'Pending'}</span>
               </div>
@@ -335,14 +580,84 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
       `).join('');
     }
 
-    function filterRecentOrders(q) {
+    function renderOrdersTable() {
+      const filterStatus = document.getElementById('orders-filter-status')?.value || 'all';
+      const search = (document.getElementById('global-search')?.value || '').trim().toLowerCase();
+
+      const filtered = allOrders.filter(o => {
+        const matchesStatus = filterStatus === 'all' || (o.status || 'Pending').toLowerCase() === filterStatus.toLowerCase();
+        const matchesSearch = !search ||
+          String(o.order_ref || o.id || '').toLowerCase().includes(search) ||
+          String(o.customer_name || '').toLowerCase().includes(search) ||
+          String(o.phone || '').toLowerCase().includes(search);
+        return matchesStatus && matchesSearch;
+      });
+
+      const tbody = document.getElementById('orders-table-body');
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="px-4 py-8 text-center text-slate-400">No orders match your filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = filtered.map(o => {
+        const ch = getOrderChannel(o);
+        const st = o.status || 'Pending';
+        const oid = o.id;
+        return `
+          <tr class="hover:bg-slate-50/70">
+            <td class="px-4 py-3 font-bold text-slate-900">#${o.order_ref || o.id}</td>
+            <td class="px-4 py-3">
+              <div class="font-semibold text-slate-800">${o.customer_name || 'Customer'}</div>
+              <div class="text-xs text-slate-400">${o.phone || ''}</div>
+            </td>
+            <td class="px-4 py-3 text-slate-500">${new Date(o.created_at).toLocaleDateString('en-IN')}</td>
+            <td class="px-4 py-3 font-bold text-slate-900">₹${Number(o.grand_total || o.total_amount || 0).toLocaleString('en-IN')}</td>
+            <td class="px-4 py-3">
+              <select onchange="updateOrderChannel('${oid}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+                ${CHANNELS.map(c => `<option value="${c}" ${c === ch ? 'selected' : ''}>${c}</option>`).join('')}
+              </select>
+            </td>
+            <td class="px-4 py-3">
+              <select onchange="updateOrderStatus('${oid}', this.value)" class="px-2.5 py-1 rounded-lg border border-slate-200 bg-white text-xs font-semibold text-slate-700">
+                ${['Pending', 'Processing', 'Packed', 'Shipped', 'Delivered'].map(s => `<option value="${s}" ${s.toLowerCase() === st.toLowerCase() ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderCustomersTable() {
+      const map = new Map();
+      allOrders.forEach(o => {
+        const key = o.phone || o.customer_name || 'Unknown';
+        if (!map.has(key)) {
+          map.set(key, { name: o.customer_name || 'Customer', phone: o.phone || '—', count: 0, spent: 0 });
+        }
+        const entry = map.get(key);
+        entry.count += 1;
+        entry.spent += Number(o.grand_total || o.total_amount || 0);
+      });
+
+      const tbody = document.getElementById('customers-table-body');
+      tbody.innerHTML = Array.from(map.values()).map(c => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="px-4 py-3 font-semibold text-slate-900">${c.name}</td>
+          <td class="px-4 py-3 text-slate-500">${c.phone}</td>
+          <td class="px-4 py-3 font-bold text-slate-800">${c.count}</td>
+          <td class="px-4 py-3 font-bold text-emerald-700">₹${c.spent.toLocaleString('en-IN')}</td>
+        </tr>
+      `).join('');
+    }
+
+    function handleGlobalSearch(q) {
       const term = q.trim().toLowerCase();
-      if (!term) return renderRecentOrders(allOrders);
-      renderRecentOrders(allOrders.filter(o =>
+      renderRecentOrders(term ? allOrders.filter(o =>
         String(o.order_ref || o.id || '').toLowerCase().includes(term) ||
         String(o.customer_name || '').toLowerCase().includes(term) ||
         String(o.phone || '').toLowerCase().includes(term)
-      ));
+      ) : allOrders);
+      renderOrdersTable();
     }
 
     function renderTopProducts() {
@@ -360,9 +675,74 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
           </div>
         </div>
       `).join('');
+
+      document.getElementById('products-grid').innerHTML = demoTopProducts.map(p => `
+        <div class="card p-4 space-y-2">
+          <div class="w-12 h-12 rounded-xl bg-emerald-50 flex items-center justify-center text-2xl">🍵</div>
+          <div class="font-bold text-slate-900 text-sm">${p.name}</div>
+          <div class="text-xs text-slate-500">${p.sold} units sold</div>
+          <span class="inline-block text-[11px] font-semibold px-2 py-0.5 rounded-full ${p.stock === 'In Stock' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.stock}</span>
+        </div>
+      `).join('');
+
+      document.getElementById('inventory-table-body').innerHTML = demoTopProducts.map(p => `
+        <tr class="hover:bg-slate-50/70">
+          <td class="px-4 py-3 font-semibold text-slate-900">${p.name}</td>
+          <td class="px-4 py-3 text-slate-500">${p.weight}</td>
+          <td class="px-4 py-3 font-bold text-slate-800">${p.sold}</td>
+          <td class="px-4 py-3"><span class="text-xs font-semibold px-2.5 py-0.5 rounded-full ${p.stock === 'In Stock' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${p.stock}</span></td>
+        </tr>
+      `).join('');
     }
 
-    // Mini Sparklines
+    // ============================================================
+    // 4. UPDATE CHANNEL & STATUS IN SUPABASE
+    // ============================================================
+    async function updateOrderChannel(orderId, newChannel) {
+      const idx = allOrders.findIndex(o => String(o.id) === String(orderId));
+      if (idx !== -1) allOrders[idx].sales_channel = newChannel;
+
+      renderChannelChart();
+      renderChannelBreakdown();
+
+      if (supabaseClient && orderId) {
+        const { error } = await supabaseClient
+          .from('customer_orders')
+          .update({ sales_channel: newChannel })
+          .eq('id', orderId);
+
+        if (error) {
+          showToast('Updated on screen. Add sales_channel column in Supabase to save permanently.');
+          return;
+        }
+      }
+      showToast(`Sales channel updated to ${newChannel}`);
+    }
+
+    async function updateOrderStatus(orderId, newStatus) {
+      const idx = allOrders.findIndex(o => String(o.id) === String(orderId));
+      if (idx !== -1) allOrders[idx].status = newStatus;
+
+      renderRecentOrders(allOrders);
+      updateKPIs();
+
+      if (supabaseClient && orderId) {
+        const { error } = await supabaseClient
+          .from('customer_orders')
+          .update({ status: newStatus })
+          .eq('id', orderId);
+
+        if (error) {
+          showToast('Status update failed: ' + error.message);
+          return;
+        }
+      }
+      showToast(`Order status updated to ${newStatus}`);
+    }
+
+    // ============================================================
+    // 5. CHARTS & KPIs
+    // ============================================================
     function drawSpark(id, color, pts) {
       new Chart(document.getElementById(id), {
         type: 'line',
@@ -371,7 +751,6 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
       });
     }
 
-    // Sales Overview Line Chart
     let salesChart;
     function renderSalesChart(days = 30) {
       const ctx = document.getElementById('salesChart').getContext('2d');
@@ -410,27 +789,83 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
           maintainAspectRatio: false,
           plugins: { legend: { display: false } },
           scales: {
-            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => v >= 1000 ? (v/1000)+'K' : v } },
+            y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { callback: v => v >= 1000 ? (v / 1000) + 'K' : v } },
             x: { grid: { display: false } }
           }
         }
       });
     }
 
+    function computeChannelTotals() {
+      const totals = { Direct: 0, Website: 0, Amazon: 0, Flipkart: 0 };
+      allOrders.forEach(o => {
+        const ch = getOrderChannel(o);
+        totals[ch] = (totals[ch] || 0) + Number(o.grand_total || o.total_amount || 0);
+      });
+      return totals;
+    }
+
+    let channelChart;
     function renderChannelChart() {
-      new Chart(document.getElementById('channelChart'), {
+      const totals = computeChannelTotals();
+      const grand = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+      const labels = CHANNELS;
+      const dataValues = labels.map(c => totals[c] || 0);
+      const colors = labels.map(c => CHANNEL_COLORS[c]);
+
+      // Find top channel for doughnut center text
+      let topChannel = 'Direct';
+      let topPct = 0;
+      labels.forEach(c => {
+        const pct = Math.round(((totals[c] || 0) / grand) * 100);
+        if (pct >= topPct) {
+          topPct = pct;
+          topChannel = c;
+        }
+      });
+
+      document.getElementById('channel-center-pct').textContent = topPct + '%';
+      document.getElementById('channel-center-label').textContent = topChannel;
+
+      document.getElementById('channel-legend').innerHTML = labels.map(c => {
+        const pct = Math.round(((totals[c] || 0) / grand) * 100);
+        return `
+          <div class="flex items-center justify-between gap-2">
+            <span class="flex items-center gap-2"><span class="w-2.5 h-2.5 rounded-full" style="background:${CHANNEL_COLORS[c]}"></span>${c}</span>
+            <span class="font-bold text-slate-800">${pct}%</span>
+          </div>
+        `;
+      }).join('');
+
+      if (channelChart) channelChart.destroy();
+      channelChart = new Chart(document.getElementById('channelChart'), {
         type: 'doughnut',
         data: {
-          labels: ['Website', 'Amazon', 'Flipkart'],
-          datasets: [{ data: [68, 20, 12], backgroundColor: ['#2563eb', '#10b981', '#f59e0b'], borderWidth: 0 }]
+          labels,
+          datasets: [{ data: dataValues, backgroundColor: colors, borderWidth: 0 }]
         },
         options: { cutout: '70%', plugins: { legend: { display: false } } }
       });
     }
 
-    function setNav(btn, name) {
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('nav-active'));
-      btn.classList.add('nav-active');
+    function renderChannelBreakdown() {
+      const totals = computeChannelTotals();
+      const grand = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+      document.getElementById('reports-channel-breakdown').innerHTML = CHANNELS.map(c => {
+        const amt = totals[c] || 0;
+        const pct = Math.round((amt / grand) * 100);
+        return `
+          <div>
+            <div class="flex justify-between text-sm font-semibold mb-1">
+              <span class="flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background:${CHANNEL_COLORS[c]}"></span>${c}</span>
+              <span>₹${amt.toLocaleString('en-IN')} (${pct}%)</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div class="h-full rounded-full" style="width:${pct}%; background:${CHANNEL_COLORS[c]}"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function setChartTab(btn, days) {
@@ -445,6 +880,21 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
       renderSalesChart(Number(days));
     }
 
+    function updateKPIs() {
+      const totalSales = allOrders.reduce((s, o) => s + Number(o.grand_total || o.total_amount || 0), 0);
+      const totalOrders = allOrders.length;
+      const uniquePhones = new Set(allOrders.map(o => o.phone || o.customer_name)).size;
+      const aov = totalOrders ? Math.round(totalSales / totalOrders) : 0;
+      const pendingCount = allOrders.filter(o => (o.status || 'Pending').toLowerCase() === 'pending').length;
+
+      document.getElementById('kpi-sales').textContent = '₹' + totalSales.toLocaleString('en-IN');
+      document.getElementById('kpi-orders').textContent = totalOrders;
+      document.getElementById('kpi-customers').textContent = uniquePhones;
+      document.getElementById('kpi-aov').textContent = '₹' + aov.toLocaleString('en-IN');
+      document.getElementById('badge-orders').textContent = pendingCount;
+      document.getElementById('notif-badge').textContent = pendingCount;
+    }
+
     async function loadLiveOrders() {
       if (!supabaseClient) return;
       const { data, error } = await supabaseClient
@@ -457,27 +907,25 @@ const SUPABASE_KEY = 'sb_publishable_30QtILbD-3RwFDVImJ32WQ_4OJoW2wp';
         const badge = document.getElementById('conn-badge');
         badge.className = 'hidden sm:inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200';
         badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Live Supabase';
+        document.getElementById('settings-status').textContent = 'Connected to Live Supabase (' + data.length + ' orders loaded)';
 
-        const totalSales = data.reduce((s, o) => s + Number(o.grand_total || o.total_amount || 0), 0);
-        const totalOrders = data.length;
-        const uniquePhones = new Set(data.map(o => o.phone || o.customer_name)).size;
-        const aov = totalOrders ? Math.round(totalSales / totalOrders) : 0;
-
-        document.getElementById('kpi-sales').textContent = '₹' + totalSales.toLocaleString('en-IN');
-        document.getElementById('kpi-orders').textContent = totalOrders;
-        document.getElementById('kpi-customers').textContent = uniquePhones;
-        document.getElementById('kpi-aov').textContent = '₹' + aov.toLocaleString('en-IN');
-        document.getElementById('badge-orders').textContent = data.filter(o => (o.status || 'Pending').toLowerCase() === 'pending').length;
-
+        updateKPIs();
         renderRecentOrders(allOrders);
+        renderOrdersTable();
+        renderChannelChart();
+        renderChannelBreakdown();
+      } else {
+        document.getElementById('settings-status').textContent = 'Error loading orders: ' + (error?.message || 'Check Supabase connection');
       }
     }
 
     // Boot
+    updateKPIs();
     renderRecentOrders(allOrders);
     renderTopProducts();
     renderSalesChart(30);
     renderChannelChart();
+    renderChannelBreakdown();
     drawSpark('spark-sales', '#2563eb', [10, 14, 12, 18, 16, 22]);
     drawSpark('spark-orders', '#10b981', [8, 12, 10, 15, 18, 17]);
     drawSpark('spark-customers', '#6366f1', [6, 9, 11, 10, 14, 19]);
